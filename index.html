@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EVN SPC Smart - Lịch Cúp Điện Di Động</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        tomato: {
+                            500: '#ef4444',
+                            400: '#f87171'
+                        },
+                        leaf: {
+                            500: '#22c55e',
+                            400: '#4ade80'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .heading-font {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .custom-select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+        }
+        .bottom-sheet {
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen sm:py-6 flex items-center justify-center antialiased">
+
+    <div class="w-full max-w-md h-screen sm:h-[830px] bg-white dark:bg-slate-900 flex flex-col justify-between shadow-2xl relative overflow-hidden sm:rounded-[36px] sm:border sm:border-slate-200/50 sm:dark:border-slate-800/50">
+        
+        <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-100 dark:border-slate-800/80 shrink-0">
+
+            <div class="px-4 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9.5 h-9.5 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center shadow-md shadow-orange-500/10">
+                        <i data-lucide="zap" class="w-5 h-5 text-white animate-pulse"></i>
+                    </div>
+                    <div>
+                        <h1 class="heading-font text-xs font-black tracking-tight text-slate-900 dark:text-white uppercase">
+                            EVN SPC Smart
+                        </h1>
+                        <p class="text-[9px] text-slate-500 dark:text-slate-400 font-bold flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-ping"></span>
+                            Chủ Nhật, 31/05/2026
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-1.5">
+                    <button id="theme-toggle" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all active:scale-95">
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                        <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                    </button>
+                    <button onclick="toggleConfigSheet()" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all active:scale-95">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="px-4 pb-3 space-y-2.5">
+                <div class="relative">
+                    <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                    <input type="text" id="search-bar" placeholder="Tìm kiếm xã, ấp, đường dây, trạm..." class="w-full bg-slate-50 dark:bg-slate-850 border border-slate-100 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-amber-500/30 transition-all">
+                </div>
+
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                    <button onclick="setStatusFilter('all')" id="pill-all" class="pill-btn shrink-0 px-4 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 transition-all">Tất cả</button>
+                    <button onclick="setStatusFilter('active')" id="pill-active" class="pill-btn shrink-0 px-4 py-1.5 rounded-lg text-[11px] font-bold bg-slate-50 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 border border-slate-100 dark:border-slate-800/40 transition-all flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Đang cúp
+                    </button>
+                    <button onclick="setStatusFilter('upcoming')" id="pill-upcoming" class="pill-btn shrink-0 px-4 py-1.5 rounded-lg text-[11px] font-bold bg-slate-50 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 border border-slate-100 dark:border-slate-800/40 transition-all flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Sắp tới
+                    </button>
+                    <button onclick="setStatusFilter('completed')" id="pill-completed" class="pill-btn shrink-0 px-4 py-1.5 rounded-lg text-[11px] font-bold bg-slate-50 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 border border-slate-100 dark:border-slate-800/40 transition-all flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Đã xong
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <main class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-4 bg-slate-50/40 dark:bg-slate-950/40 pb-28">
+            
+            <div class="grid grid-cols-3 gap-2">
+                <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/60 rounded-xl p-3 flex flex-col justify-between shadow-xs">
+                    <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">Đang cúp</span>
+                    <div class="flex items-baseline gap-1 mt-1">
+                        <span id="stat-active" class="heading-font text-base font-black text-rose-500">0</span>
+                        <span class="text-[8px] text-rose-400 font-bold">nơi</span>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/60 rounded-xl p-3 flex flex-col justify-between shadow-xs">
+                    <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">Sắp diễn ra</span>
+                    <div class="flex items-baseline gap-1 mt-1">
+                        <span id="stat-upcoming" class="heading-font text-base font-black text-amber-500">0</span>
+                        <span class="text-[8px] text-amber-400 font-bold">lịch</span>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/60 rounded-xl p-3 flex flex-col justify-between shadow-xs">
+                    <span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">Hoàn thành</span>
+                    <div class="flex items-baseline gap-1 mt-1">
+                        <span id="stat-completed" class="heading-font text-base font-black text-emerald-500">0</span>
+                        <span class="text-[8px] text-emerald-400 font-bold">vụ</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-900 dark:to-slate-950 rounded-2xl p-4 flex items-center justify-between text-white shadow-sm">
+                <div class="space-y-1">
+                    <span class="text-[8px] bg-white/20 text-white px-2 py-0.5 rounded-full font-bold uppercase tracking-wide">Văn phòng đang chọn</span>
+                    <h2 id="current-unit-title" class="heading-font text-xs font-bold text-white">Điện lực Mỹ Thọ (Đồng Tháp)</h2>
+                    <p id="current-date-range" class="text-[9px] text-slate-300">Từ 31/05 đến 04/06/2026</p>
+                </div>
+                <button onclick="toggleConfigSheet()" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 hover:bg-slate-100 active:scale-95 text-[9px] font-extrabold transition-all shrink-0">
+                    Sửa
+                </button>
+            </div>
+
+            <div id="api-status-banner" class="hidden px-3 py-2.5 rounded-xl text-[11px] bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-rose-500 shrink-0"></i>
+                    <span>Không thể đồng bộ API EVN trực tiếp.</span>
+                </div>
+                <button onclick="openManualInputSheet()" class="underline font-black text-rose-600 dark:text-rose-300">Dán HTML</button>
+            </div>
+
+            <div id="loading-skeleton" class="space-y-3 hidden">
+                <div class="p-3 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-xl space-y-2 shadow-sm">
+                    <div class="flex justify-between">
+                        <div class="h-3 w-1/2 bg-slate-200 dark:bg-slate-800 rounded animate-pulse"></div>
+                        <div class="h-4 w-12 bg-slate-200 dark:bg-slate-800 rounded animate-pulse"></div>
+                    </div>
+                    <div class="h-3 w-3/4 bg-slate-200 dark:bg-slate-800 rounded animate-pulse"></div>
+                </div>
+            </div>
+
+            <div id="feed-empty-state" class="py-10 text-center space-y-3">
+                <div class="w-12 h-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center justify-center mx-auto text-slate-400 dark:text-slate-600 shadow-sm">
+                    <i data-lucide="calendar-range" class="w-5 h-5"></i>
+                </div>
+                <div class="max-w-xs mx-auto">
+                    <h4 class="font-bold text-xs text-slate-700 dark:text-slate-300">Không tìm thấy lịch cúp điện</h4>
+                    <p class="text-[10px] text-slate-400 mt-1">Không tìm thấy bất kỳ lịch trình mất điện nào phù hợp tại khu vực này.</p>
+                </div>
+                <div class="pt-1">
+                    <button onclick="loadDemoData()" class="px-3.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 text-[10px] font-black rounded-lg transition-all shadow-sm">
+                        Chạy dữ liệu mẫu
+                    </button>
+                </div>
+            </div>
+
+            <div id="outages-feed" class="space-y-3.5 hidden"></div>
+
+        </main>
+
+        <nav id="bottom-navigation-dock" class="absolute bottom-4 left-4 right-4 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/40 dark:border-slate-800/40 rounded-2xl py-2 px-3 flex justify-between items-center z-30 shadow-lg shadow-slate-950/5 transition-all duration-300"></nav>
+
+        <div id="config-sheet" onclick="event.stopPropagation()" class="bottom-sheet absolute inset-x-0 bottom-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 rounded-t-[24px] p-5 space-y-4 z-45 translate-y-full shadow-2xl">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="map-pin" class="w-4.5 h-4.5 text-amber-500"></i>
+                    <h3 class="heading-font font-extrabold text-xs text-slate-900 dark:text-slate-100 uppercase tracking-wider">Cấu hình khu vực & thời gian</h3>
+                </div>
+                <button onclick="toggleConfigSheet()" class="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-700">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Đơn vị Điện lực SPC</label>
+                    <div class="relative w-full">
+                        <button onclick="event.stopPropagation(); toggleCustomDropdown();" id="custom-dropdown-trigger" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3.5 text-xs text-slate-800 dark:text-slate-200 flex justify-between items-center focus:outline-none focus:ring-1 focus:ring-amber-500/20">
+                            <span id="selected-dropdown-label">Chọn đơn vị...</span>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 dark:text-slate-500"></i>
+                        </button>
+                        <div id="custom-dropdown-menu" onclick="event.stopPropagation()" class="absolute left-0 right-0 mt-1.5 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl z-55 hidden flex-col max-h-60 overflow-hidden">
+                            <div class="p-2 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2 bg-slate-50/50 dark:bg-slate-950/50">
+                                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400"></i>
+                                <input type="text" id="dropdown-search" placeholder="Gõ tìm nhanh đơn vị..." class="w-full bg-transparent border-none text-xs text-slate-800 dark:text-slate-200 focus:outline-none placeholder-slate-400">
+                            </div>
+                            <div id="dropdown-options-list" class="overflow-y-auto no-scrollbar flex-1 py-1 max-h-48 text-xs bg-white dark:bg-slate-950"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Từ ngày</label>
+                        <button onclick="event.stopPropagation(); openCalendarPicker('from')" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3.5 flex items-center gap-2.5 hover:bg-slate-100 dark:hover:bg-slate-900/60 transition-colors">
+                            <i data-lucide="calendar" class="w-4 h-4 text-slate-400 dark:text-slate-500"></i>
+                            <span id="from-date-display-label" class="text-xs text-slate-800 dark:text-slate-200">31/05/2026</span>
+                        </button>
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Đến ngày</label>
+                        <button onclick="event.stopPropagation(); openCalendarPicker('to')" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3.5 flex items-center gap-2.5 hover:bg-slate-100 dark:hover:bg-slate-900/60 transition-colors">
+                            <i data-lucide="calendar" class="w-4 h-4 text-slate-400 dark:text-slate-500"></i>
+                            <span id="to-date-display-label" class="text-xs text-slate-800 dark:text-slate-200">04/06/2026</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button onclick="triggerLiveFetch()" class="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs py-3.5 rounded-2xl transition-all flex items-center justify-center gap-2 active:scale-95 shadow-md shadow-slate-950/5">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        Đồng bộ trực tiếp
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="calendar-sheet" onclick="event.stopPropagation()" class="bottom-sheet absolute inset-x-0 bottom-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 rounded-t-[24px] p-5 space-y-4 z-50 translate-y-full shadow-2xl">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="calendar" class="w-4.5 h-4.5 text-amber-500"></i>
+                    <h3 id="calendar-sheet-title" class="heading-font font-extrabold text-xs text-slate-900 dark:text-slate-100 uppercase tracking-wider">Chọn ngày</h3>
+                </div>
+                <button onclick="closeCalendarPicker()" class="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-slate-700">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="flex justify-between items-center bg-slate-50 dark:bg-slate-950 px-3 py-2 rounded-xl">
+                    <button onclick="changeCalendarMonth(-1)" class="p-1 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </button>
+                    <span id="calendar-month-year-label" class="text-xs font-bold text-slate-800 dark:text-slate-200 heading-font">Tháng 05, 2026</span>
+                    <button onclick="changeCalendarMonth(1)" class="p-1 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">
+                    <span>CN</span><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span>
+                </div>
+
+                <div id="calendar-days-grid" class="grid grid-cols-7 gap-1 text-center"></div>
+            </div>
+        </div>
+
+        <div id="detail-sheet" onclick="event.stopPropagation()" class="bottom-sheet absolute inset-x-0 bottom-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 rounded-t-[24px] p-5 space-y-4 z-45 translate-y-full shadow-2xl max-h-[85%] overflow-y-auto no-scrollbar">
+            <div class="flex justify-between items-center">
+                <span id="detail-sheet-badge" class="inline-flex items-center px-2 py-0.5 rounded text-[8px] font-extrabold uppercase tracking-wider"></span>
+                <button onclick="toggleDetailSheet()" class="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div class="space-y-1">
+                    <span class="text-[9px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Ảnh Thẻ Chia Sẻ Kết Xuất</span>
+                    <div class="w-full border border-slate-100 dark:border-slate-800 rounded-xl overflow-hidden bg-slate-50 dark:bg-slate-950 p-2.5 flex justify-center shadow-inner">
+                        <canvas id="share-card-canvas" class="w-full max-w-xs aspect-[4/3] rounded-lg shadow-sm bg-white dark:bg-slate-900"></canvas>
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button onclick="downloadCanvasImage()" class="flex-1 py-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[10px] font-black rounded-xl transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-sm">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải ảnh thẻ PNG
+                    </button>
+                    <button onclick="shareViaZaloDirect()" class="flex-1 py-3 bg-[#0068ff] text-white text-[10px] font-black rounded-xl transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-sm">
+                        <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Gửi qua Zalo
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="manual-sheet" onclick="event.stopPropagation()" class="bottom-sheet absolute inset-x-0 bottom-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 rounded-t-[24px] p-5 space-y-4 z-45 translate-y-full shadow-2xl max-h-[80%] overflow-y-auto no-scrollbar">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="code-2" class="w-4.5 h-4.5 text-amber-500"></i>
+                    <h3 class="heading-font font-extrabold text-xs text-slate-900 dark:text-slate-100 uppercase tracking-wider">Nhập dữ liệu HTML thủ công</h3>
+                </div>
+                <button onclick="toggleManualSheet()" class="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <textarea id="raw-html-input" placeholder="Dán mã HTML chứa bảng lịch cúp điện từ hệ thống CSKH EVN SPC..." class="w-full h-32 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-amber-500/20 resize-none"></textarea>
+                
+                <div class="flex gap-2">
+                    <button onclick="clearManualInput()" class="flex-1 py-2.5 bg-slate-50 dark:bg-slate-800 text-slate-400 text-xs font-bold rounded-lg transition-all">
+                        Xóa trống
+                    </button>
+                    <button onclick="parseManualInput()" class="flex-1 py-2.5 bg-amber-500 text-slate-950 text-xs font-bold rounded-lg transition-all">
+                        Xử lý kết quả
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="backdrop" onclick="closeAllSheets()" class="absolute inset-0 bg-black/40 backdrop-blur-xs z-40 hidden transition-opacity duration-300 opacity-0 pointer-events-none"></div>
+
+    </div>
+
+    <script>
+        const powerUnits = [
+            { id: "PB0701", name: "Điện lực Cao Lãnh (Đồng Tháp)" },
+            { id: "PB0702", name: "Điện lực Sa Đéc (Đồng Tháp)" },
+            { id: "PB0703", name: "Điện lực Nha Mân (Đồng Tháp)" },
+            { id: "PB0704", name: "Điện lực Lai Vung (Đồng Tháp)" },
+            { id: "PB0705", name: "Điện lực Thường Thới Tiền (Đồng Tháp)" },
+            { id: "PB0706", name: "Điện lực Tân Hồng (Đồng Tháp)" },
+            { id: "PB0707", name: "Điện lực Tháp Mười (Đồng Tháp)" },
+            { id: "PB0708", name: "Điện lực Mỹ Thọ (Đồng Tháp)" },
+            { id: "PB0709", name: "Điện lực Lấp Vò (Đồng Tháp)" },
+            { id: "PB0710", name: "Điện lực Thanh Bình (Đồng Tháp)" },
+            { id: "PB0711", name: "Điện lực Tam Nông (Đồng Tháp)" },
+            { id: "PB0712", name: "Điện lực Hồng Ngự (Đồng Tháp)" },
+            { id: "PB0801", name: "Điện lực Mỹ Tho (Tiền Giang)" },
+            { id: "PB0802", name: "Điện lực Gò Công Đông (Tiền Giang)" },
+            { id: "PB0803", name: "Điện lực Gò Công (Tiền Giang)" },
+            { id: "PB0804", name: "Điện lực Vĩnh Bình (Tiền Giang)" },
+            { id: "PB0805", name: "Điện lực Cai Lậy (Tiền Giang)" },
+            { id: "PB0806", name: "Điện lực Tân Phước (Tiền Giang)" },
+            { id: "PB0807", name: "Điện lực Chợ Gạo (Tiền Giang)" },
+            { id: "PB0808", name: "Điện lực Châu Thành (Tiền Giang)" },
+            { id: "PB0809", name: "Điện lực Cái Bè (Tiền Giang)" },
+            { id: "PB0810", name: "Điện lực Tân Phú Đông (Tiền Giang)" }
+        ];
+
+        const demoDataHtml = `<div class="notification"><div><p class="ttl"><span class="red">Thông báo lịch ngừng giảm cung cấp điện</span><br /><span><b>Đơn vị:</b> &#x110;i&#x1EC7;n l&#x1EF1;c M&#x1EF9; Th&#x1ECD;</span><br /></p><div class="entry"><span class="where"><b>KHU VỰC:</b> Một phần khu vực ấp 3, xã Bình Hàng Trung (mất điện một phần Kinh Đỉnh)</span><br /><span class="time"><b>THỜI GIAN:</b><span style="white-space:nowrap;">Từ 08:00:00 ngày 01/06/2026 đến 11:30:00 ngày 01/06/2026</span></span><br /><span class="cause"><b style="white-space:nowrap;display:inline-block;">LÝ DO NGỪNG CUNG CẤP ĐIỆN:</b><span>Thí nghiệm, sửa chữa bảo dưỡng Trung, hạ áp</span></span><br /></div><br /><div class="entry"><span class="where"><b>KHU VỰC:</b> Một phần khu vực ấp Mỹ Hưng Hòa, xã Mỹ Thọ (khu vực mất điện Lộ Đứt)</span><br /><span class="time"><b>THỜI GIAN:</b><span style="white-space:nowrap;">Từ 08:00:00 ngày 01/06/2026 đến 11:30:00 ngày 01/06/2026</span></span><br /><span class="cause"><b style="white-space:nowrap;display:inline-block;">LÝ DO NGỪNG CUNG CẤP ĐIỆN:</b><span>Thí nghiệm, sửa chữa bảo dưỡng Trung, hạ áp</span></span><br /></div><br /><div class="entry"><span class="where"><b>KHU VỰC:</b> Một phần khu vực ấp 1, xã Bình Hàng Trung (mất điện khu vực Trường Bình Hàng Trung)</span><br /><span class="time"><b>THỜI GIAN:</b><span style="white-space:nowrap;">Từ 08:00:00 ngày 01/06/2026 đến 11:30:00 ngày 01/06/2026</span></span><br /><span class="cause"><b style="white-space:nowrap;display:inline-block;">LÝ DO NGỪNG CUNG CẤP ĐIỆN:</b><span>Bảo trì, sửa chữa lưới điện</span></span><br /></div><br /><div class="entry"><span class="where"><b>KHU VỰC:</b> Một phần ấp Hưng Thạnh, xã Phương Thịnh (khu vực mất điện trạm Lê Hữu Phước)</span><br /><span class="time"><b>THỜI GIAN:</b><span style="white-space:nowrap;">Từ 08:00:00 ngày 01/06/2026 đến 17:30:00 ngày 01/06/2026</span></span><br /><span class="cause"><b style="white-space:nowrap;display:inline-block;">LÝ DO NGỪNG CUNG CẤP ĐIỆN:</b><span>Thí nghiệm, sửa chữa bảo dưỡng Trung, hạ áp</span></span><br /></div><br /><div class="entry"><span class="where"><b>KHU VỰC:</b> Một phần khu vực ấp 2, xã Bình Hàng Trung ( mất điện một phần Ngã Tư Nhỏ)</span><br /><span class="time"><b>THỜI GIAN:</b><span style="white-space:nowrap;">Từ 13:30:00 ngày 01/06/2026 đến 17:00:00 ngày 01/06/2026</span></span><br /><span class="cause"><b style="white-space:nowrap;display:inline-block;">LÝ DO NGỪNG CUNG CẤP ĐIỆN:</b><span>Thí nghiệm, sửa chữa bảo dưỡng Trung, hạ áp</span></span><br /></div><br /><div class="entry"><span class="where"><b>KHU VỰC:</b> Một phần khu vực ấp 2B, xã Bình Hàng Trung</span><br /><span class="time"><b>THỜI GIAN:</b><span style="white-space:nowrap;">Từ 13:30:00 ngày 01/06/2026 đến 17:00:00 ngày 01/06/2026</span></span><br /><span class="cause"><b style="white-space:nowrap;display:inline-block;">LÝ DO NGỪNG CUNG CẤP ĐIỆN:</b><span>Bảo trì, sửa chữa lưới điện</span></span><br /></div><br /><div class="entry"><span class="where"><b>KHU VỰC:</b> Một phần khu vực ấp 4, xã Mỹ Hiệp</span><br /><span class="time"><b>THỜI GIAN:</b><span style="white-space:nowrap;">Từ 08:00:00 ngày 02/06/2026 đến 11:30:00 ngày 02/06/2026</span></span><br /><span class="cause"><b style="white-space:nowrap;display:inline-block;">LÝ DO NGỪNG CUNG CẤP ĐIỆN:</b><span>Bảo trì, sửa chữa lưới điện</span></span><br /></div><br /><div class="entry"><span class="where"><b>KHU VỰC:</b> Một phần khu vực ấp AB, xã Mỹ Thọ</span><br /><span class="time"><b>THỜI GIAN:</b><span style="white-space:nowrap;">Từ 08:00:00 ngày 02/06/2026 đến 11:30:00 ngày 02/06/2026</span></span><br /><span class="cause"><b style="white-space:nowrap;display:inline-block;">LÝ DO NGỪNG CUNG CẤP ĐIỆN:</b><span>Bảo trì, sửa chữa lưới điện</span></span><br /></div><br /><div class="entry"><span class="where"><b>KHU VỰC:</b> Toàn bộ TBA 3P-320kVA CADOVIMEX II-2</span><br /><span class="time"><b>THỜI GIAN:</b><span style="white-space:nowrap;">Từ 08:00:00 ngày 02/06/2026 đến 11:30:00 ngày 02/06/2026</span></span><br /><span class="cause"><b style="white-space:nowrap;display:inline-block;">LÝ DO NGỪNG CUNG CẤP ĐIỆN:</b><span>Thí nghiệm, sửa chữa bảo dưỡng Trung, hạ áp</span></span><br /></div><br /><div class="entry"><span class="where"><b>KHU VỰC:</b> Một phần khu vực ấp Bình Hòa, xã Mỹ Thọ</span><br /><span class="time"><b>THỜI GIAN:</b><span style="white-space:nowrap;">Từ 13:30:00 ngày 02/06/2026 đến 17:00:00 ngày 02/06/2026</span></span><br /><span class="cause"><b style="white-space:nowrap;display:inline-block;">LÝ DO NGỪNG CUNG CẤP ĐIỆN:</b><span>Bảo trì, sửa chữa lưới điện</span></span><br /></div><br /><div class="entry"><span class="where"><b>KHU VỰC:</b> Một phần khu vực ấp Mỹ Hưng Hòa, ấp Đông Mỹ, xã Mỹ Thọ (mất điện một phần khu vực Chợ Mỹ Xương)</span><br /><span class="time"><b>THỜI GIAN:</b><span style="white-space:nowrap;">Từ 13:30:00 ngày 02/06/2026 đến 17:00:00 ngày 02/06/2026</span></span><br /><span class="cause"><b style="white-space:nowrap;display:inline-block;">LÝ DO NGỪNG CUNG CẤP ĐIỆN:</b><span>Thí nghiệm, sửa chữa bảo dưỡng Trung, hạ áp</span></span><br /></div><br /><div class="entry"><span class="where"><b>KHU VỰC:</b> Toàn bộ TBA 3P-160kVA TB THỦY LỢI-AN PHONG 4</span><br /><span class="time"><b>THỜI GIAN:</b><span style="white-space:nowrap;">Từ 13:30:00 ngày 02/06/2026 đến 17:00:00 ngày 02/06/2026</span></span><br /><span class="cause"><b style="white-space:nowrap;display:inline-block;">LÝ DO NGỪNG CUNG CẤP ĐIỆN:</b><span>Thí nghiệm, sửa chữa bảo dưỡng Trung, hạ áp</span></span><br /></div><br /><div class="entry"><span class="where"><b>KHU VỰC:</b> Một phần khu vực ấp 3 và toàn bộ ấp 5, ấp 7 CDC Cây Dông, xã Ba Sao ( khu vực mất điện đầu kênh kỳ son đến CDC Cây Dông)</span><br /><span class="time"><b>THỜI GIAN:</b><span style="white-space:nowrap;">Từ 08:00:00 ngày 03/06/2026 đến 17:00:00 ngày 03/06/2026</span></span><br /><span class="cause"><b style="white-space:nowrap;display:inline-block;">LÝ DO NGỪNG CUNG CẤP ĐIỆN:</b><span>Bảo trì, sửa chữa lưới điện</span></span><br /></div><br /><div class="entry"><span class="where"><b>KHU VỰC:</b> Toàn bộ TBA 3P-160kVA TB Cây Vông Giáo Giáp số 2</span><br /><span class="time"><b>THỜI GIAN:</b><span style="white-space:nowrap;">Từ 08:00:00 ngày 04/06/2026 đến 11:30:00 ngày 04/06/2026</span></span><br /><span class="cause"><b style="white-space:nowrap;display:inline-block;">LÝ DO NGỪNG CUNG CẤP ĐIỆN:</b><span>Thí nghiệm, sửa chữa bảo dưỡng Trung, hạ áp</span></span><br /></div><br /><div class="entry"><span class="where"><b>KHU VỰC:</b> Toàn bộ TBA 3P-160kVA Bơm Bờ Tây Kênh Đường Thét ( Ấp 2A) Số 2 -160 KVA</span><br /><span class="time"><b>THỜI GIAN:</b><span style="white-space:nowrap;">Từ 08:00:00 ngày 04/06/2026 đến 11:30:00 ngày 04/06/2026</span></span><br /><span class="cause"><b style="white-space:nowrap;display:inline-block;">LÝ DO NGỪNG CUNG CẤP ĐIỆN:</b><span>Thí nghiệm, sửa chữa bảo dưỡng Trung, hạ áp</span></span><br /></div><br /><div class="entry"><span class="where"><b>KHU VỰC:</b> Toàn bộ TBA 3P-560kVA Việt Nga</span><br /><span class="time"><b>THỜI GIAN:</b><span style="white-space:nowrap;">Từ 13:30:00 ngày 04/06/2026 đến 17:00:00 ngày 04/06/2026</span></span><br /><span class="cause"><b style="white-space:nowrap;display:inline-block;">LÝ DO NGỪNG CUNG CẤP ĐIỆN:</b><span>Thí nghiệm, sửa chữa bảo dưỡng Trung, hạ áp</span></span><br /></div><br /></div></div>`;
+
+        const AppState = {
+            currentTime: new Date("2026-05-31T08:46:00"),
+            madvi: "PB0708",
+            tuNgay: "31-05-2026",
+            denNgay: "04-06-2026",
+            rawList: [],
+            renderedList: [],
+            statusFilter: 'all',
+            searchQuery: '',
+            selectedOutageId: null,
+            activeTab: 'home'
+        };
+
+        const CalendarState = {
+            currentMonth: 4,
+            currentYear: 2026,
+            selectingTarget: 'from',
+            selectedFromDate: new Date("2026-05-31"),
+            selectedToDate: new Date("2026-06-04")
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initThemeSystem();
+            initCustomDropdown();
+            initEventListeners();
+            loadDemoData();
+            renderBottomNavigation();
+            lucide.createIcons();
+        });
+
+        function initThemeSystem() {
+            const toggleBtn = document.getElementById('theme-toggle');
+            toggleBtn.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                if (AppState.selectedOutageId) {
+                    const activeOutage = AppState.rawList.find(o => o.id === AppState.selectedOutageId);
+                    if (activeOutage) drawOutageCardToCanvas(activeOutage);
+                }
+            });
+        }
+
+        function renderBottomNavigation() {
+            const dock = document.getElementById('bottom-navigation-dock');
+            const tabs = [
+                { id: 'home', label: 'Trang chủ', icon: 'home', action: 'setActiveTab("home")' },
+                { id: 'filter', label: 'Khu vực', icon: 'settings-2', action: 'toggleConfigSheet()' },
+                { id: 'manual', label: 'Nhập tay', icon: 'clipboard-paste', action: 'openManualInputSheet()' }
+            ];
+            dock.innerHTML = '';
+            tabs.forEach(t => {
+                const isActive = AppState.activeTab === t.id;
+                if (isActive) {
+                    dock.innerHTML += `
+                        <div class="flex items-center gap-2 bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 px-4 py-2 rounded-xl font-bold text-xs transition-all duration-300">
+                            <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+                            <span>${t.label}</span>
+                        </div>
+                    `;
+                } else {
+                    dock.innerHTML += `
+                        <button onclick="${t.action}; AppState.activeTab='${t.id}'; renderBottomNavigation();" class="p-2.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-all active:scale-95">
+                            <i data-lucide="${t.icon}" class="w-5 h-5"></i>
+                        </button>
+                    `;
+                }
+            });
+            lucide.createIcons();
+        }
+
+        function setActiveTab(tab) {
+            AppState.activeTab = tab;
+            if (tab === 'home') {
+                closeAllSheets();
+            }
+            renderBottomNavigation();
+        }
+
+        function initCustomDropdown() {
+            const selectedUnit = powerUnits.find(p => p.id === AppState.madvi);
+            if (selectedUnit) {
+                document.getElementById('selected-dropdown-label').textContent = selectedUnit.name;
+            }
+            renderDropdownOptions(powerUnits);
+            
+            document.getElementById('dropdown-search').addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase().trim();
+                const filtered = powerUnits.filter(unit => 
+                    unit.id.toLowerCase().includes(query) || 
+                    unit.name.toLowerCase().includes(query)
+                );
+                renderDropdownOptions(filtered);
+            });
+
+            document.addEventListener('click', (e) => {
+                const dropdown = document.getElementById('custom-dropdown-menu');
+                const trigger = document.getElementById('custom-dropdown-trigger');
+                if (trigger && dropdown && !trigger.contains(e.target) && !dropdown.contains(e.target)) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+        }
+
+        function renderDropdownOptions(list) {
+            const container = document.getElementById('dropdown-options-list');
+            container.innerHTML = '';
+            
+            if (list.length === 0) {
+                container.innerHTML = `<div class="px-4 py-3 text-slate-400 text-center">Không tìm thấy đơn vị</div>`;
+                return;
+            }
+
+            list.forEach(item => {
+                const option = document.createElement('div');
+                option.className = `px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer flex justify-between items-center transition-colors ${item.id === AppState.madvi ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold' : 'text-slate-700 dark:text-slate-300'}`;
+                option.innerHTML = `
+                    <span>${item.name}</span>
+                    <span class="text-[10px] font-mono text-slate-400">${item.id}</span>
+                `;
+                option.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    AppState.madvi = item.id;
+                    document.getElementById('selected-dropdown-label').textContent = item.name;
+                    document.getElementById('custom-dropdown-menu').classList.add('hidden');
+                    document.getElementById('dropdown-search').value = '';
+                    renderDropdownOptions(powerUnits);
+                });
+                container.appendChild(option);
+            });
+        }
+
+        function toggleCustomDropdown() {
+            const dropdown = document.getElementById('custom-dropdown-menu');
+            dropdown.classList.toggle('hidden');
+            if (!dropdown.classList.contains('hidden')) {
+                document.getElementById('dropdown-search').focus();
+            }
+        }
+
+        function openCalendarPicker(target) {
+            CalendarState.selectingTarget = target;
+            const titleEl = document.getElementById('calendar-sheet-title');
+            titleEl.textContent = target === 'from' ? 'CHỌN NGÀY BẮT ĐẦU' : 'CHỌN NGÀY KẾT THÚC';
+            
+            const referenceDate = target === 'from' ? CalendarState.selectedFromDate : CalendarState.selectedToDate;
+            CalendarState.currentMonth = referenceDate.getMonth();
+            CalendarState.currentYear = referenceDate.getFullYear();
+            
+            renderInteractiveCalendar();
+            
+            const sheet = document.getElementById('calendar-sheet');
+            sheet.classList.remove('translate-y-full');
+            sheet.classList.add('translate-y-0');
+            
+            const backdrop = document.getElementById('backdrop');
+            backdrop.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+            backdrop.classList.add('opacity-100', 'pointer-events-auto');
+        }
+
+        function closeCalendarPicker() {
+            const sheet = document.getElementById('calendar-sheet');
+            sheet.classList.add('translate-y-full');
+            sheet.classList.remove('translate-y-0');
+            
+            const configSheet = document.getElementById('config-sheet');
+            if (configSheet.classList.contains('translate-y-0')) {
+                return;
+            }
+            
+            const backdrop = document.getElementById('backdrop');
+            backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+            backdrop.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                if (backdrop.classList.contains('opacity-0')) {
+                    backdrop.classList.add('hidden');
+                }
+            }, 300);
+        }
+
+        function changeCalendarMonth(offset) {
+            CalendarState.currentMonth += offset;
+            if (CalendarState.currentMonth < 0) {
+                CalendarState.currentMonth = 11;
+                CalendarState.currentYear--;
+            } else if (CalendarState.currentMonth > 11) {
+                CalendarState.currentMonth = 0;
+                CalendarState.currentYear++;
+            }
+            renderInteractiveCalendar();
+        }
+
+        function renderInteractiveCalendar() {
+            const monthNames = ["Tháng 01", "Tháng 02", "Tháng 03", "Tháng 04", "Tháng 05", "Tháng 06", "Tháng 07", "Tháng 08", "Tháng 09", "Tháng 10", "Tháng 11", "Tháng 12"];
+            document.getElementById('calendar-month-year-label').textContent = `${monthNames[CalendarState.currentMonth]}, ${CalendarState.currentYear}`;
+
+            const grid = document.getElementById('calendar-days-grid');
+            grid.innerHTML = '';
+
+            const firstDayIndex = new Date(CalendarState.currentYear, CalendarState.currentMonth, 1).getDay();
+            const totalDays = new Date(CalendarState.currentYear, CalendarState.currentMonth + 1, 0).getDate();
+            const prevMonthTotalDays = new Date(CalendarState.currentYear, CalendarState.currentMonth, 0).getDate();
+
+            for (let i = firstDayIndex - 1; i >= 0; i--) {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'py-2.5 text-xs text-slate-300 dark:text-slate-700 pointer-events-none';
+                dayDiv.textContent = prevMonthTotalDays - i;
+                grid.appendChild(dayDiv);
+            }
+
+            for (let day = 1; day <= totalDays; day++) {
+                const dayButton = document.createElement('button');
+                dayButton.className = 'py-2 text-xs font-semibold rounded-xl transition-all relative';
+                dayButton.textContent = day;
+
+                const thisDate = new Date(CalendarState.currentYear, CalendarState.currentMonth, day);
+                
+                let isSelected = false;
+                if (CalendarState.selectingTarget === 'from') {
+                    isSelected = isSameDay(thisDate, CalendarState.selectedFromDate);
+                } else {
+                    isSelected = isSameDay(thisDate, CalendarState.selectedToDate);
+                }
+
+                if (isSelected) {
+                    dayButton.className += ' bg-amber-500 text-slate-950 font-black shadow-sm';
+                } else {
+                    dayButton.className += ' text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800';
+                }
+
+                dayButton.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (CalendarState.selectingTarget === 'from') {
+                        CalendarState.selectedFromDate = thisDate;
+                        document.getElementById('from-date-display-label').textContent = formatDateDisplay(thisDate);
+                    } else {
+                        CalendarState.selectedToDate = thisDate;
+                        document.getElementById('to-date-display-label').textContent = formatDateDisplay(thisDate);
+                    }
+                    closeCalendarPicker();
+                });
+
+                grid.appendChild(dayButton);
+            }
+        }
+
+        function isSameDay(d1, d2) {
+            return d1.getFullYear() === d2.getFullYear() &&
+                   d1.getMonth() === d2.getMonth() &&
+                   d1.getDate() === d2.getDate();
+        }
+
+        function formatDateDisplay(date) {
+            let d = date.getDate().toString().padStart(2, '0');
+            let m = (date.getMonth() + 1).toString().padStart(2, '0');
+            let y = date.getFullYear();
+            return `${d}/${m}/${y}`;
+        }
+
+        function formatDateIso(date) {
+            let d = date.getDate().toString().padStart(2, '0');
+            let m = (date.getMonth() + 1).toString().padStart(2, '0');
+            let y = date.getFullYear();
+            return `${y}-${m}-${d}`;
+        }
+
+        function initEventListeners() {
+            document.getElementById('search-bar').addEventListener('input', (e) => {
+                AppState.searchQuery = e.target.value.toLowerCase().trim();
+                applyFilteringAndRender();
+            });
+        }
+
+        async function triggerLiveFetch() {
+            toggleConfigSheet();
+            showLoader(true);
+            
+            const rawFromDate = formatDateIso(CalendarState.selectedFromDate);
+            const rawToDate = formatDateIso(CalendarState.selectedToDate);
+
+            AppState.tuNgay = formatSlashToDashDate(rawFromDate);
+            AppState.denNgay = formatSlashToDashDate(rawToDate);
+
+            const foundUnitObj = powerUnits.find(p => p.id === AppState.madvi);
+            document.getElementById('current-unit-title').textContent = foundUnitObj ? foundUnitObj.name : AppState.madvi;
+            document.getElementById('current-date-range').textContent = `Từ ${AppState.tuNgay.replace(/-/g, '/')} đến ${AppState.denNgay.replace(/-/g, '/')}`;
+
+            const targetUrl = `https://www.cskh.evnspc.vn/TraCuu/GetThongTinLichNgungGiamCungCapDien?madvi=${AppState.madvi}&tuNgay=${AppState.tuNgay}&denNgay=${AppState.denNgay}&ChucNang=MaDonVi`;
+            const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`;
+
+            try {
+                const response = await fetch(proxyUrl);
+                if (!response.ok) throw new Error("Connection failed");
+                const resJson = await response.json();
+                
+                if (resJson.contents) {
+                    processEvnRawHtml(resJson.contents);
+                    document.getElementById('api-status-banner').classList.add('hidden');
+                } else {
+                    throw new Error("Empty");
+                }
+            } catch (err) {
+                showLoader(false);
+                document.getElementById('api-status-banner').classList.remove('hidden');
+            }
+        }
+
+        function showLoader(visible) {
+            const skeleton = document.getElementById('loading-skeleton');
+            const feed = document.getElementById('outages-feed');
+            const empty = document.getElementById('feed-empty-state');
+
+            if (visible) {
+                skeleton.classList.remove('hidden');
+                feed.classList.add('hidden');
+                empty.classList.add('hidden');
+            } else {
+                skeleton.classList.add('hidden');
+            }
+        }
+
+        function formatSlashToDashDate(dateStr) {
+            if(!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length === 3) {
+                return `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+            return dateStr;
+        }
+
+        function processEvnRawHtml(rawHtmlString) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(rawHtmlString, 'text/html');
+            const entries = doc.querySelectorAll('.entry');
+            
+            let dataset = [];
+
+            entries.forEach((el, index) => {
+                const rawWhere = decodeHtmlEntities(el.querySelector('.where')?.innerHTML || el.querySelector('.where')?.textContent || '');
+                const rawTime = decodeHtmlEntities(el.querySelector('.time')?.innerHTML || el.querySelector('.time')?.textContent || '');
+                const rawCause = decodeHtmlEntities(el.querySelector('.cause')?.innerHTML || el.querySelector('.cause')?.textContent || '');
+
+                const cleanWhere = stripHtml(rawWhere).replace(/^KHU VỰC:\s*/i, '').trim();
+                const cleanTime = stripHtml(rawTime).replace(/^THỜI GIAN:\s*/i, '').trim();
+                const cleanCause = stripHtml(rawCause).replace(/^LÝ DO NGỪNG CUNG CẤP ĐIỆN:\s*/i, '').trim();
+
+                const matchRegex = /Từ\s+(\d{2}:\d{2}:\d{2})\s+ngày\s+(\d{2})\/(\d{2})\/(\d{4})\s+đến\s+(\d{2}:\d{2}:\d{2})\s+ngày\s+(\d{2})\/(\d{2})\/(\d{4})/i;
+                const matches = cleanTime.match(matchRegex);
+
+                let fromDate = null;
+                let toDate = null;
+                let day = '31';
+                let month = '05';
+                let startTime = '00:00';
+                let endTime = '00:00';
+
+                if (matches) {
+                    const [_, startT, startD, startM, startY, endT, endD, endM, endY] = matches;
+                    const isoFrom = `${startY}-${startM}-${startD}T${startT}`;
+                    const isoTo = `${endY}-${endM}-${endD}T${endT}`;
+                    fromDate = new Date(isoFrom);
+                    toDate = new Date(isoTo);
+                    day = startD;
+                    month = startM;
+                    startTime = startT.substring(0, 5);
+                    endTime = endT.substring(0, 5);
+                }
+
+                let status = 'upcoming';
+                if (fromDate && toDate) {
+                    if (AppState.currentTime >= fromDate && AppState.currentTime <= toDate) {
+                        status = 'active';
+                    } else if (AppState.currentTime > toDate) {
+                        status = 'completed';
+                    }
+                }
+
+                const durationHours = (fromDate && toDate) ? 
+                    Math.abs(toDate - fromDate) / 36e5 : 0;
+
+                dataset.push({
+                    id: `outage-${index}-${Math.floor(Math.random()*10000)}`,
+                    area: cleanWhere,
+                    dayStr: day,
+                    monthStr: month,
+                    timeRangeStr: `${startTime} ➔ ${endTime}`,
+                    startTimeStr: startTime,
+                    endTimeStr: endTime,
+                    fullTimeText: cleanTime,
+                    causeText: cleanCause || 'Bảo trì sửa chữa lưới điện',
+                    status: status,
+                    duration: durationHours,
+                    fromDate: fromDate,
+                    toDate: toDate
+                });
+            });
+
+            AppState.rawList = dataset;
+            applyFilteringAndRender();
+            showLoader(false);
+        }
+
+        function setStatusFilter(filterVal) {
+            AppState.statusFilter = filterVal;
+            const pills = document.querySelectorAll('.pill-btn');
+            
+            pills.forEach(p => {
+                p.className = "pill-btn shrink-0 px-4 py-1.5 rounded-lg text-[11px] font-bold bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-100 dark:border-slate-800/40 transition-all flex items-center gap-1";
+            });
+
+            const currentActivePill = document.getElementById(`pill-${filterVal}`);
+            if (currentActivePill) {
+                if (filterVal === 'all') {
+                    currentActivePill.className = "pill-btn shrink-0 px-4 py-1.5 rounded-lg text-[11px] font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 transition-all shadow-sm";
+                } else if (filterVal === 'active') {
+                    currentActivePill.className = "pill-btn shrink-0 px-4 py-1.5 rounded-lg text-[11px] font-bold bg-rose-500 text-white border-none transition-all shadow-sm";
+                } else if (filterVal === 'upcoming') {
+                    currentActivePill.className = "pill-btn shrink-0 px-4 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 border-none transition-all shadow-sm";
+                } else {
+                    currentActivePill.className = "pill-btn shrink-0 px-4 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500 text-white border-none transition-all shadow-sm";
+                }
+            }
+
+            applyFilteringAndRender();
+        }
+
+        function applyFilteringAndRender() {
+            AppState.renderedList = AppState.rawList.filter(item => {
+                const matchesSearch = item.area.toLowerCase().includes(AppState.searchQuery) || item.causeText.toLowerCase().includes(AppState.searchQuery);
+                const matchesStatus = AppState.statusFilter === 'all' || item.status === AppState.statusFilter;
+                return matchesSearch && matchesStatus;
+            });
+
+            renderOutageFeed();
+            updateDashboardCounters();
+        }
+
+        function renderOutageFeed() {
+            const feed = document.getElementById('outages-feed');
+            const emptyState = document.getElementById('feed-empty-state');
+
+            if (AppState.renderedList.length === 0) {
+                feed.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            feed.classList.remove('hidden');
+            feed.innerHTML = '';
+
+            AppState.renderedList.forEach(item => {
+                const card = document.createElement('div');
+                card.onclick = () => openOutageDetailedSheet(item.id);
+                
+                let calendarTheme = 'bg-slate-100 dark:bg-slate-850 text-slate-700 dark:text-slate-300';
+                let borderHighlight = 'border-slate-100 dark:border-slate-800/60';
+                let statusBadge = '';
+                
+                if (item.status === 'active') {
+                    calendarTheme = 'bg-rose-500 text-white border-rose-400';
+                    borderHighlight = 'border-rose-400/30 shadow-sm shadow-rose-500/[0.03] bg-rose-500/[0.01]';
+                    statusBadge = `<span class="flex items-center gap-1 px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-wide bg-rose-500/10 text-rose-500 border border-rose-500/20"><span class="w-1 h-1 rounded-full bg-rose-500 animate-ping"></span>Cúp</span>`;
+                } else if (item.status === 'upcoming') {
+                    calendarTheme = 'bg-amber-500 text-slate-950 border-amber-400';
+                    borderHighlight = 'border-amber-400/20 bg-amber-500/[0.01]';
+                    statusBadge = `<span class="flex items-center gap-1 px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-wide bg-amber-500/10 text-amber-500 border border-amber-500/20">Sắp tới</span>`;
+                } else {
+                    statusBadge = `<span class="flex items-center gap-1 px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-wide bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">Xong</span>`;
+                }
+
+                let highlightedArea = item.area;
+                if (AppState.searchQuery) {
+                    const regex = new RegExp(`(${escapeRegExp(AppState.searchQuery)})`, 'gi');
+                    highlightedArea = item.area.replace(regex, `<mark class="bg-amber-500/30 text-amber-900 dark:text-amber-200 px-0.5 rounded">$1</mark>`);
+                }
+
+                card.className = `p-4 bg-white dark:bg-slate-900 border ${borderHighlight} rounded-2xl flex flex-col gap-3.5 hover:scale-[0.99] active:scale-[0.98] transition-all duration-200 cursor-pointer shadow-xs`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/60 pb-3">
+                        <div class="flex items-center gap-4.5">
+                            <div class="w-14 h-14 rounded-2xl flex flex-col justify-center items-center shrink-0 border border-slate-100 dark:border-slate-800 shadow-xs ${calendarTheme}">
+                                <span class="heading-font text-xl font-black tracking-tight leading-none">${item.dayStr}</span>
+                                <span class="text-[9px] font-black tracking-widest opacity-80 border-t border-slate-200/50 dark:border-slate-700/50 pt-1 mt-1 leading-none uppercase">${item.monthStr}</span>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5 text-[22px] font-black tracking-tight leading-none">
+                                    <span class="text-leaf-500 dark:text-leaf-400 font-extrabold">${item.startTimeStr}</span>
+                                    <span class="text-slate-300 dark:text-slate-700 text-xs font-medium">➔</span>
+                                    <span class="text-tomato-500 dark:text-tomato-400">${item.endTimeStr}</span>
+                                </div>
+                                <div class="text-[10px] font-semibold text-slate-400 dark:text-slate-500 mt-2">Thời lượng dự kiến mất ${item.duration.toFixed(1)} giờ</div>
+                            </div>
+                        </div>
+                        <div>${statusBadge}</div>
+                    </div>
+                    <div class="space-y-1.5">
+                        <h4 class="font-bold text-[13px] tracking-tight leading-relaxed text-slate-800 dark:text-slate-200">${highlightedArea}</h4>
+                        <div class="flex items-center gap-1.5 text-[10px] text-slate-400 dark:text-slate-500">
+                            <i data-lucide="info" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i>
+                            <span class="truncate"><b class="text-slate-500 dark:text-slate-400">Lý do:</b> ${item.causeText}</span>
+                        </div>
+                    </div>
+                `;
+                
+                feed.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        function updateDashboardCounters() {
+            let active = 0, upcoming = 0, completed = 0;
+            AppState.rawList.forEach(item => {
+                if (item.status === 'active') active++;
+                if (item.status === 'upcoming') upcoming++;
+                if (item.status === 'completed') completed++;
+            });
+
+            document.getElementById('stat-active').textContent = active;
+            document.getElementById('stat-upcoming').textContent = upcoming;
+            document.getElementById('stat-completed').textContent = completed;
+        }
+
+        function toggleConfigSheet() {
+            closeAllSheetsExcept('config-sheet');
+            const sheet = document.getElementById('config-sheet');
+            const backdrop = document.getElementById('backdrop');
+
+            if (sheet.classList.contains('translate-y-full')) {
+                sheet.classList.remove('translate-y-full');
+                sheet.classList.add('translate-y-0');
+                backdrop.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+                backdrop.classList.add('opacity-100', 'pointer-events-auto');
+            } else {
+                sheet.classList.add('translate-y-full');
+                sheet.classList.remove('translate-y-0');
+                backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+                backdrop.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    if (backdrop.classList.contains('opacity-0')) {
+                        backdrop.classList.add('hidden');
+                    }
+                }, 300);
+                AppState.activeTab = 'home';
+                renderBottomNavigation();
+            }
+        }
+
+        function toggleDetailSheet() {
+            const sheet = document.getElementById('detail-sheet');
+            const backdrop = document.getElementById('backdrop');
+
+            if (sheet.classList.contains('translate-y-full')) {
+                sheet.classList.remove('translate-y-full');
+                sheet.classList.add('translate-y-0');
+                backdrop.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+                backdrop.classList.add('opacity-100', 'pointer-events-auto');
+            } else {
+                sheet.classList.add('translate-y-full');
+                sheet.classList.remove('translate-y-0');
+                backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+                backdrop.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    if (backdrop.classList.contains('opacity-0')) {
+                        backdrop.classList.add('hidden');
+                    }
+                }, 300);
+                AppState.activeTab = 'home';
+                renderBottomNavigation();
+            }
+        }
+
+        function toggleManualSheet() {
+            closeAllSheetsExcept('manual-sheet');
+            const sheet = document.getElementById('manual-sheet');
+            const backdrop = document.getElementById('backdrop');
+
+            if (sheet.classList.contains('translate-y-full')) {
+                sheet.classList.remove('translate-y-full');
+                sheet.classList.add('translate-y-0');
+                backdrop.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+                backdrop.classList.add('opacity-100', 'pointer-events-auto');
+            } else {
+                sheet.classList.add('translate-y-full');
+                sheet.classList.remove('translate-y-0');
+                backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+                backdrop.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    if (backdrop.classList.contains('opacity-0')) {
+                        backdrop.classList.add('hidden');
+                    }
+                }, 300);
+                AppState.activeTab = 'home';
+                renderBottomNavigation();
+            }
+        }
+
+        function openManualInputSheet() {
+            toggleManualSheet();
+        }
+
+        function closeAllSheets() {
+            const sheets = document.querySelectorAll('.bottom-sheet');
+            sheets.forEach(s => {
+                s.classList.add('translate-y-full');
+                s.classList.remove('translate-y-0');
+            });
+            const backdrop = document.getElementById('backdrop');
+            backdrop.classList.remove('opacity-100', 'pointer-events-auto');
+            backdrop.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                if (backdrop.classList.contains('opacity-0')) {
+                    backdrop.classList.add('hidden');
+                }
+            }, 300);
+            AppState.activeTab = 'home';
+            renderBottomNavigation();
+        }
+
+        function closeAllSheetsExcept(exceptId) {
+            const sheets = document.querySelectorAll('.bottom-sheet');
+            sheets.forEach(s => {
+                if(s.id !== exceptId) {
+                    s.classList.add('translate-y-full');
+                    s.classList.remove('translate-y-0');
+                }
+            });
+        }
+
+        function openOutageDetailedSheet(outageId) {
+            const item = AppState.rawList.find(o => o.id === outageId);
+            if (!item) return;
+
+            AppState.selectedOutageId = outageId;
+
+            const badge = document.getElementById('detail-sheet-badge');
+            if (item.status === 'active') {
+                badge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[8px] font-extrabold bg-rose-500/10 text-rose-500 border border-rose-500/20";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping"></span>Đang mất điện`;
+            } else if (item.status === 'upcoming') {
+                badge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[8px] font-extrabold bg-amber-500/10 text-amber-600 border border-amber-500/20";
+                badge.textContent = "Sắp diễn ra";
+            } else {
+                badge.className = "inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[8px] font-extrabold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20";
+                badge.textContent = "Đã hoàn thành";
+            }
+
+            drawOutageCardToCanvas(item);
+            toggleDetailSheet();
+        }
+
+        function drawOutageCardToCanvas(item) {
+            const canvas = document.getElementById('share-card-canvas');
+            const ctx = canvas.getContext('2d');
+            const isDark = document.documentElement.classList.contains('dark');
+            
+            canvas.width = 600;
+            canvas.height = 450;
+
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            if (isDark) {
+                gradient.addColorStop(0, '#0f172a');
+                gradient.addColorStop(1, '#020617');
+            } else {
+                gradient.addColorStop(0, '#ffffff');
+                gradient.addColorStop(1, '#f1f5f9');
+            }
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = isDark ? '#1e293b' : '#e2e8f0';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(15, 15, canvas.width - 30, canvas.height - 30, 16);
+            ctx.stroke();
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(45, 45, 12, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 13px "Plus Jakarta Sans"';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('⚡', 45, 45);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
+            ctx.font = 'bold 16px "Plus Jakarta Sans"';
+            ctx.fillText('EVN SPC - LỊCH MẤT ĐIỆN CHI TIẾT', 68, 38);
+
+            ctx.font = '500 11px "Inter"';
+            ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
+            ctx.fillText('Hệ thống theo dõi tự động thời gian thực', 68, 54);
+
+            let statusText = 'SẮP DIỄN RA';
+            let statusColor = '#f59e0b';
+            if (item.status === 'active') {
+                statusText = 'ĐANG MẤT ĐIỆN';
+                statusColor = '#ef4444';
+            } else if (item.status === 'completed') {
+                statusText = 'ĐÃ HOÀN THÀNH';
+                statusColor = '#10b981';
+            }
+
+            ctx.fillStyle = statusColor;
+            ctx.font = 'bold 11px "Inter"';
+            ctx.textAlign = 'right';
+            ctx.fillText(statusText, canvas.width - 35, 45);
+
+            ctx.strokeStyle = isDark ? '#1e293b' : '#e2e8f0';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(35, 78);
+            ctx.lineTo(canvas.width - 35, 78);
+            ctx.stroke();
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+            ctx.font = 'bold 12px "Inter"';
+            ctx.fillText('📍 KHU VỰC BỊ ẢNH HƯỞNG:', 35, 110);
+
+            ctx.fillStyle = isDark ? '#f1f5f9' : '#1e293b';
+            ctx.font = 'bold 14px "Inter"';
+            wrapText(ctx, item.area.toUpperCase(), 35, 135, canvas.width - 70, 22);
+
+            const timeBoxY = 230;
+            ctx.fillStyle = isDark ? '#1e293b' : '#f8fafc';
+            ctx.beginPath();
+            ctx.roundRect(35, timeBoxY, canvas.width - 70, 115, 12);
+            ctx.fill();
+
+            ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+            ctx.font = 'bold 11px "Inter"';
+            ctx.fillText('⏰ THỜI GIAN NGẮT ĐIỆN:', 50, timeBoxY + 25);
+
+            ctx.fillStyle = isDark ? '#f59e0b' : '#ea580c';
+            ctx.font = 'bold 15px "Inter"';
+            ctx.fillText(item.fullTimeText, 50, timeBoxY + 50);
+
+            ctx.fillStyle = isDark ? '#64748b' : '#475569';
+            ctx.font = '500 11px "Inter"';
+            ctx.fillText(`Lý do: ${item.causeText}`, 50, timeBoxY + 76);
+            ctx.fillText(`Thời lượng dự kiến: ${item.duration.toFixed(1)} giờ liên tục`, 50, timeBoxY + 95);
+
+            ctx.fillStyle = isDark ? '#334155' : '#cbd5e1';
+            ctx.font = '500 9px "Inter"';
+            ctx.textAlign = 'center';
+            ctx.fillText('Lưu ảnh thẻ để dễ dàng chia sẻ lịch ngắt điện đến cộng đồng', canvas.width / 2, canvas.height - 35);
+        }
+
+        function wrapText(context, text, x, y, maxWidth, lineHeight) {
+            const words = text.split(' ');
+            let line = '';
+            let currentY = y;
+
+            for (let n = 0; n < words.length; n++) {
+                let testLine = line + words[n] + ' ';
+                let metrics = context.measureText(testLine);
+                let testWidth = metrics.width;
+                if (testWidth > maxWidth && n > 0) {
+                    context.fillText(line, x, currentY);
+                    line = words[n] + ' ';
+                    currentY += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            context.fillText(line, x, currentY);
+        }
+
+        function downloadCanvasImage() {
+            const canvas = document.getElementById('share-card-canvas');
+            const image = canvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.download = `EVN-Smart-${Date.now()}.png`;
+            link.href = image;
+            link.click();
+        }
+
+        function shareViaZaloDirect() {
+            const item = AppState.rawList.find(o => o.id === AppState.selectedOutageId);
+            if (!item) return;
+
+            const text = `⚡ EVN SPC CÚP ĐIỆN KHẨN CẤP\n📍 Địa bàn: ${item.area}\n⏰ Lịch trình: ${item.fullTimeText}`;
+            const targetUrl = `https://zalo.me/share?to=&utm_source=evn&text=${encodeURIComponent(text)}`;
+            window.open(targetUrl, '_blank');
+        }
+
+        function clearManualInput() {
+            document.getElementById('raw-html-input').value = '';
+        }
+
+        function parseManualInput() {
+            const text = document.getElementById('raw-html-input').value.trim();
+            if (!text) return;
+            processEvnRawHtml(text);
+            closeAllSheets();
+        }
+
+        function loadDemoData() {
+            processEvnRawHtml(demoDataHtml);
+        }
+
+        function decodeHtmlEntities(str) {
+            const element = document.createElement('div');
+            if (str) {
+                element.innerHTML = str;
+                return element.textContent || element.innerText || '';
+            }
+            return '';
+        }
+
+        function stripHtml(html) {
+            let doc = new DOMParser().parseFromString(html, 'text/html');
+            return doc.body.textContent || "";
+        }
+
+        function escapeRegExp(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+    </script>
+</body>
+</html>
